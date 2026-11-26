@@ -14,7 +14,7 @@ the Rex server restarts.
   rex do revive.lua mode=choices from=ID        the chats of that save that aren't open, as JSON
   rex do revive.lua mode=preview                what a restart would bring back now, as JSON
   rex do revive.lua mode=focus session=ID block=ID   show that tab
-  rex do revive.lua mode=settings [ask=false]   show the settings, or change them
+  rex do revive.lua mode=settings [ask=true]    show the settings, or change them
   rex do revive.lua mode=version
 
 Common arguments: state_dir=DIR (where saves go), palette=true (also notify), notify=false,
@@ -62,10 +62,12 @@ local ASK_WAIT = 60       -- seconds to wait for an answer before reopening ever
 local STALE_DAYS = 14     -- a chat idle longer starts unticked in a question
 
 -- What the person chose, defaults filled in. ask: ask in the Rex app which
--- chats to reopen after a restart (true), or reopen every chat (false).
+-- chats to reopen after a restart (true), or reopen every chat (false, the
+-- default: Rex itself resumes the agents that report, so a question would list
+-- chats already back).
 local function settings()
   local chosen = util.read_json(SETTINGS_FILE) or {}
-  chosen.ask = chosen.ask ~= false
+  chosen.ask = chosen.ask == true
   return chosen
 end
 
@@ -437,7 +439,7 @@ end
 local function settings_mode()
   local chosen = settings()
   if args.ask ~= nil then
-    chosen.ask = args.ask ~= false
+    chosen.ask = args.ask == true
     util.mkdirs(STATE_DIR)
     util.write_json(SETTINGS_FILE, chosen)
   end

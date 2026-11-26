@@ -304,15 +304,17 @@ printf 'rex.bind("shift+cmd+t", "pane.zoom")\n' | cat - "$T/check.lua" >"$T/chec
 "$REX" config check "$T/check2.lua" >"$T/check2.log" 2>&1 || true
 expect "but not over a binding of the person's" grep -q '^bindings: 1$' "$T/check2.log"
 
-echo "7. The setting to reopen every chat without asking"
+echo "7. The setting to ask which chats to reopen"
 # Not D: D passes ask=false, which is the setting under test.
 settings() { (cd / && HOME="$H" R do "$here/revive.lua" "state_dir=$T/saves" mode=settings "$@") | tail -1; }
-expect "asking is the default" test "$(settings)" = '{"ask":true}'
-settings ask=false >/dev/null
-expect "ask=false is kept" test "$(settings)" = '{"ask":false}'
-expect "status shows it" sh -c "(cd / && HOME='$H' '$REX' --autostart=false -S '$SOCK' do '$here/revive.lua' 'state_dir=$T/saves' mode=status) | grep -q 'After a restart: reopen every chat'"
+status_says() { local out; out=$(cd / && HOME="$H" R do "$here/revive.lua" "state_dir=$T/saves" mode=status); grep -q "After a restart: $1" <<<"$out"; }
+expect "not asking is the default" test "$(settings)" = '{"ask":false}'
+expect "status shows it" status_says "reopen every chat"
 settings ask=true >/dev/null
-expect "ask=true turns it back on" test "$(settings)" = '{"ask":true}'
+expect "ask=true is kept" test "$(settings)" = '{"ask":true}'
+expect "status shows asking" status_says "ask in the Rex app"
+settings ask=false >/dev/null
+expect "ask=false turns it back off" test "$(settings)" = '{"ask":false}'
 
 echo "8. Closed chats come back in a new tab"
 newest() { ls -t "$T/saves/snapshots"/*.json | head -1; }

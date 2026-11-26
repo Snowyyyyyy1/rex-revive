@@ -44,9 +44,9 @@ Requirements: Rex with a recent Lua API (control API revision 17 or later for th
 
 There is nothing to do day to day. rex-revive saves what runs in each tab a few seconds after any change, and at least once a minute.
 
-When the Rex server starts again, the Rex app asks **Rex restarted · Reopen chats**. Each row shows the chat's title and how long ago it was active, the most recently active first. Every chat is ticked, except one idle for more than two weeks. Other programs, such as `npm run dev`, are listed after the chats, marked "typed, not run": they come back typed at the prompt, waiting for Return. Untick what you don't want, then press **⌘↩** or click **Reopen**. If you close the question, or don't answer within a minute, or no Rex app is open, everything comes back, and a notification such as "Reopened 6 chats." says so. Rex has no way for a script to show a notice inside the app, so that notification is the system's. With no chats to reopen, there is no question: programs come back on their own.
+When the Rex server starts again, every chat comes back in its tab. If you turned the question on (below), the Rex app first asks **Rex restarted · Reopen chats**. Each row shows the chat's title and how long ago it was active, the most recently active first. Every chat is ticked, except one idle for more than two weeks. Other programs, such as `npm run dev`, are listed after the chats, marked "typed, not run": they come back typed at the prompt, waiting for Return. Untick what you don't want, then press **⌘↩** or click **Reopen**. If you close the question, or don't answer within a minute, or no Rex app is open, everything comes back, and a notification such as "Reopened 6 chats." says so. Rex has no way for a script to show a notice inside the app, so that notification is the system's. With no chats to reopen, there is no question: programs come back on their own.
 
-To reopen every chat without being asked, choose **Choose What Happens After a Restart…** in the command palette, or run `rex do "$S" mode=settings ask=false` (see below). The setting stays through updates.
+The question is off by default: every chat comes back without asking, because Rex 0.1.0-preview.25 and later resume the agents that report themselves (Claude Code, through the hook `rex skill setup` installs), and a question would list chats that are already back. To be asked, choose **Choose What Happens After a Restart…** in the command palette, or run `rex do "$S" mode=settings ask=true` (see below). The setting stays through updates.
 
 **Titles.** Claude Code: your rename (`/rename`), else Claude's own title, else your first prompt. Codex: the thread's name, else your first prompt; this needs `sqlite3`, which macOS has. pi keeps no title, so it's your first prompt.
 
@@ -78,7 +78,7 @@ rex do "$S" mode=choices                     # the chats a restore would bring b
 rex do "$S" mode=closed                      # the closed chats, newest first, as JSON
 rex do "$S" mode=reopen                      # the chat closed last (key=agent:ID for another; session=ID
                                              #   for the session, else the chat's own)
-rex do "$S" mode=settings ask=false          # reopen every chat after a restart, without asking (ask=true: ask again)
+rex do "$S" mode=settings ask=true           # ask which chats to reopen after a restart (ask=false, the default: reopen every chat)
 ```
 
 ## How it works

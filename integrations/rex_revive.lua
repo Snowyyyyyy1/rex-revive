@@ -224,7 +224,7 @@ rex.action{
   category = "rex-revive",
   keywords = "revive settings restart ask question reopen chats",
   run = function()
-    local ask = (run_revive("settings") or {}).ask ~= false
+    local ask = (run_revive("settings") or {}).ask == true
     local function now(on) return on and "Now" or nil end
     local choice = pick{ title = "After Rex restarts", items = {
       { id = "ask", title = "Ask which chats to reopen", subtitle = "Recent chats ticked; ⌘↩ reopens",
